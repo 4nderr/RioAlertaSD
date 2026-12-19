@@ -67,3 +67,9 @@ insert into public.reportes (id, tipo, titulo, descripcion, latitud, longitud, f
  'Las lluvias de la noche del 4 de diciembre desbordaron el río Baba: 82 personas damnificadas, 55 viviendas afectadas y 5 destruidas. Ubicación aproximada: centro del poblado según OpenStreetMap.',
  -0.3041, -79.1541, '2026-12-04 20:00-05', 'Rodilla', 1, false, true, 'SNGR, SitRep 133 (8 de diciembre de 2026)', null)
 on conflict (id) do nothing;
+
+alter table public.reportes drop constraint if exists reportes_dentro_de_ecuador;
+alter table public.reportes add constraint reportes_dentro_de_ecuador check (
+  (latitud between -5.02 and 1.68 and longitud between -81.1 and -75.18)
+  or (latitud between -1.5 and 0.7 and longitud between -92.1 and -89.2)
+) not valid;
