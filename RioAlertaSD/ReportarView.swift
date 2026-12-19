@@ -54,7 +54,7 @@ struct ReportarView: View {
 
                 Section {
                     ZStack {
-                        Map(position: $camara) {
+                        Map(position: $camara, bounds: Geo.limitesEcuador) {
                             UserAnnotation()
                         }
                         .onMapCameraChange(frequency: .continuous) { contexto in
@@ -75,7 +75,12 @@ struct ReportarView: View {
                 } header: {
                     Text("Ubicación del incidente")
                 } footer: {
-                    Text("Mueve el mapa hasta que el pin quede sobre el incidente. Pellizca para acercar. \(String(format: "%.5f, %.5f", puntoElegido.latitude, puntoElegido.longitude))")
+                    if Geo.estaEnEcuador(puntoElegido) {
+                        Text("Mueve el mapa hasta que el pin quede sobre el incidente. Pellizca para acercar. \(String(format: "%.5f, %.5f", puntoElegido.latitude, puntoElegido.longitude))")
+                    } else {
+                        Label("El pin está fuera de Ecuador. Río Alerta solo recibe reportes dentro del país.", systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                    }
                 }
 
                 Section {
@@ -86,7 +91,7 @@ struct ReportarView: View {
                             .frame(maxWidth: .infinity)
                             .font(.headline)
                     }
-                    .disabled(titulo.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(titulo.trimmingCharacters(in: .whitespaces).isEmpty || !Geo.estaEnEcuador(puntoElegido))
                 } footer: {
                     Text("Con 5 confirmaciones de vecinos, o 3 confirmaciones y una semana sin atención, el reporte se escala automáticamente al municipio y al ECU 911.")
                 }
@@ -118,6 +123,7 @@ struct ReportarView: View {
     private func enviar() {
         escribiendo = false
         let p = puntoElegido
+        guard Geo.estaEnEcuador(p) else { return }
         almacen.agregar(Reporte(tipo: tipo, titulo: titulo, descripcion: descripcion.isEmpty ? "Sin descripción." : descripcion,
                                 latitud: p.latitude, longitud: p.longitude, fecha: .now, nivelAgua: nivel,
                                 confirmaciones: 1, atendido: false, fotoData: fotoData, esHistorico: false, fuente: nil))

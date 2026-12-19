@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import MapKit
 import SwiftUI
 
 enum TipoIncidente: String, Codable, CaseIterable, Identifiable {
@@ -200,6 +201,38 @@ struct AlojamientoOficial: Identifiable {
 }
 
 enum Geo {
+    private static let contornoEcuador: [(lon: Double, lat: Double)] = [
+        (-78.85, 1.50), (-79.05, 1.35), (-79.70, 1.10), (-80.15, 0.90), (-80.20, 0.05),
+        (-80.55, -0.60), (-80.85, -0.95), (-80.95, -1.55), (-81.10, -2.20), (-80.50, -2.75),
+        (-80.05, -2.70), (-80.10, -3.20), (-80.35, -3.45), (-80.40, -3.95), (-80.55, -4.40),
+        (-79.95, -4.50), (-79.45, -4.65), (-79.20, -5.05), (-78.65, -4.65), (-78.30, -3.40),
+        (-77.80, -2.95), (-76.60, -2.55), (-75.50, -1.55), (-75.15, -0.95), (-75.20, -0.05),
+        (-76.40, 0.30), (-77.40, 0.45), (-77.70, 0.90), (-78.20, 1.25)
+    ]
+
+    static func estaEnEcuador(_ p: CLLocationCoordinate2D) -> Bool {
+        let galapagos = (-1.6...0.8).contains(p.latitude) && (-92.2...(-89.1)).contains(p.longitude)
+        if galapagos { return true }
+        var dentro = false
+        var j = contornoEcuador.count - 1
+        for i in contornoEcuador.indices {
+            let a = contornoEcuador[i], b = contornoEcuador[j]
+            if (a.lat > p.latitude) != (b.lat > p.latitude),
+               p.longitude < (b.lon - a.lon) * (p.latitude - a.lat) / (b.lat - a.lat) + a.lon {
+                dentro.toggle()
+            }
+            j = i
+        }
+        return dentro
+    }
+
+    static let limitesEcuador = MapCameraBounds(
+        centerCoordinateBounds: MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: -1.67, longitude: -83.65),
+            span: MKCoordinateSpan(latitudeDelta: 6.8, longitudeDelta: 17.0)),
+        minimumDistance: 150,
+        maximumDistance: 1_800_000)
+
     static let centroSantoDomingo = CLLocationCoordinate2D(latitude: -0.2532, longitude: -79.1719)
 
     static func distancia(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double {
