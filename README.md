@@ -22,19 +22,6 @@ El 2 de diciembre de 2026 un bus cayó en un socavón de la Av. De los Colonos y
 - Supabase: base de datos Postgres con Row Level Security, funciones RPC y Supabase Auth.
 - Open-Meteo: pronóstico, ensamble y reanálisis ERA5.
 
-## Cómo ejecutarlo
-1. Abre `RioAlertaSD.xcodeproj` en Xcode.
-2. En **Signing & Capabilities**, elige tu equipo y, si hace falta, cambia el Bundle Identifier.
-3. Ejecuta en el simulador o en tu iPhone con ▶.
-
-### Base de datos propia (opcional)
-1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. En el SQL Editor, ejecuta en orden: `supabase.sql`, `supabase_eventos_sngr.sql` y `supabase_municipio.sql`.
-3. Pon la URL del proyecto y la clave **publishable / anon** en `RioAlertaSD/Config.swift`.
-4. Para crear un funcionario: crea el usuario en **Authentication → Users** y agrégalo a la tabla `funcionarios`.
-
-La clave de `Config.swift` es la clave pública de Supabase, hecha para ir dentro de la app. Lo que protege los datos son las políticas de seguridad de la base de datos. Nunca subas la clave `service_role` ni la contraseña de la base de datos.
-
 ## Datos y fuentes
 - **Lluvia:** Open-Meteo (ECMWF IFS, GFS, ICON) y reanálisis ERA5 de Copernicus. Scripts del análisis en `analisis/`.
 - **Eventos y albergues:** Secretaría Nacional de Gestión de Riesgos, SitRep 133 (8 de diciembre de 2026).
